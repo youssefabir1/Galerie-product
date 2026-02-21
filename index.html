@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galerie produits · thème clair/foncé + fondus</title>
+    <style>
+        /* --------------------------------------------- */
+        /* VARIES CSS (thème clair par défaut)            */
+        /* --------------------------------------------- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+            transition: background-color 0.3s ease, border-color 0.2s ease;
+        }
+
+        :root {
+            --bg-page: #f4f7fb;
+            --card-bg: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --price-color: #0f172a;
+            --btn-bg: #eef2ff;
+            --btn-hover: #dbeafe;
+            --btn-text: #1e3a8a;
+            --border-light: #e2e8f0;
+            --shadow: 0 20px 25px -5px rgba(0,0,0,0.05), 0 8px 10px -6px rgba(0,0,0,0.02);
+            --shadow-hover: 0 25px 30px -12px rgba(0,0,0,0.15);
+            --overlay: rgba(255,255,255,0.7);
+            --toggle-btn: #e2e8f0;
+            --toggle-icon: #1e293b;
+        }
+
+        /* thème sombre (classe ajoutée sur body) */
+        body.dark {
+            --bg-page: #0b1120;
+            --card-bg: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --price-color: #facc15;
+            --btn-bg: #334155;
+            --btn-hover: #475569;
+            --btn-text: #f8fafc;
+            --border-light: #334155;
+            --shadow: 0 20px 25px -5px rgba(0,0,0,0.5), 0 8px 10px -6px #00000033;
+            --shadow-hover: 0 25px 35px -12px #00000080;
+            --overlay: rgba(0,0,0,0.6);
+            --toggle-btn: #334155;
+            --toggle-icon: #facc15;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 1rem;
+            margin: 0;
+        }
+
+        /* --------------------------------------------- */
+        /* BOUTON DE BASCULE (thème) avec animation fondu */
+        /* --------------------------------------------- */
+        .theme-toggle {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 30;
+        }
+
+        #theme-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--border-light);
+            border-radius: 40px;
+            padding: 10px 18px;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        #theme-btn:hover {
+            transform: scale(1.05);
+            border-color: var(--btn-text);
+        }
+
+        #theme-btn .icon {
+            font-size: 1.3rem;
+            line-height: 1;
+            color: var(--toggle-icon);
+        }
+
+        /* galerie principale */
+        .gallery {
+            max-width: 1200px;
+            width: 100%;
+            margin: 2rem 0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: stretch;
+            gap: 2rem;
+        }
+
+        /* chaque carte = animation de fondu à l'apparition */
+        .product-card {
+            background: var(--card-bg);
+            border-radius: 28px;
+            padding: 1.8rem 1.5rem 2rem 1.5rem;
+            width: 280px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-light);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transform: translateY(0);
+            transition: transform 0.25s ease, box-shadow 0.4s ease, border-color 0.2s;
+            animation: cardAppear 0.6s cubic-bezier(0.23, 1, 0.32, 1) both;
+            /* délais pour effet cascade */
+        }
+
+        .product-card:nth-child(1) { animation-delay: 0.1s; }
+        .product-card:nth-child(2) { animation-delay: 0.25s; }
+        .product-card:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes cardAppear {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* effet de survol poussé */
+        .product-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--btn-text);
+        }
+
+        /* image produit (placeholder design) */
+        .product-image {
+            width: 160px;
+            height: 160px;
+            background: linear-gradient(145deg, var(--btn-bg), var(--card-bg));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            border: 4px solid var(--border-light);
+            transition: all 0.3s;
+            box-shadow: 0 10px 15px -6px rgba(0,0,0,0.2);
+        }
+
+        .product-card:hover .product-image {
+            border-color: var(--btn-text);
+            transform: rotate(2deg) scale(1.02);
+            background: linear-gradient(145deg, var(--btn-hover), var(--btn-bg));
+        }
+
+        .product-image svg {
+            width: 80px;
+            height: 80px;
+            color: var(--text-secondary);
+            transition: color 0.2s, transform 0.2s;
+        }
+
+        .product-card:hover .product-image svg {
+            color: var(--btn-text);
+            transform: scale(1.05);
+        }
+
+        /* texte */
+        .product-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+            margin-bottom: 0.3rem;
+        }
+
+        .product-category {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            margin-bottom: 0.8rem;
+        }
+
+        .product-price {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--price-color);
+            margin: 0.8rem 0 1.2rem 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+        }
+
+        .product-price small {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        /* bouton fantôme */
+        .product-btn {
+            background: transparent;
+            border: 2px solid var(--btn-bg);
+            color: var(--btn-text);
+            padding: 0.75rem 2rem;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: fit-content;
+            margin-top: auto;
+            background-color: var(--btn-bg);
+        }
+
+        .product-btn:hover {
+            background: var(--btn-hover);
+            border-color: var(--btn-hover);
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px -8px var(--btn-text);
+        }
+
+        /* pour que les cartes aient la même hauteur */
+        .product-card .product-btn {
+            margin-top: 1rem;
+        }
+
+        /* transition de fondu lors du changement de thème */
+        body, .product-card, .product-image, .product-btn, #theme-btn {
+            transition: background-color 0.3s ease, color 0.25s ease, border-color 0.2s ease, box-shadow 0.3s ease, transform 0.1s ease;
+        }
+
+        /* pied de page crédit */
+        .footer-note {
+            margin-top: 2rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            opacity: 0.8;
+            text-align: center;
+        }
+
+    </style>
+</head>
+<body>
+    <!-- bouton bascule thème avec icône (soleil/lune) -->
+    <div class="theme-toggle">
+        <button id="theme-btn" aria-label="Basculer le thème">
+            <span class="icon" id="theme-icon">☀️</span>
+            <span id="theme-text">Thème clair</span>
+        </button>
+    </div>
+
+    <!-- Galerie trois cartes -->
+    <div class="gallery">
+        <!-- Carte 1 - Écouteurs -->
+        <div class="product-card" data-product="headphones">
+            <div class="product-image">
+                <!-- icône casque audio (svg simple) -->
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12h2v7h6v-7h4v7h6v-7h2" />
+                    <path d="M4 12V8a8 8 0 0 1 16 0v4" />
+                    <circle cx="8" cy="16" r="2" fill="currentColor" stroke="none" />
+                    <circle cx="16" cy="16" r="2" fill="currentColor" stroke="none" />
+                </svg>
+            </div>
+            <h2 class="product-title">Urban Pulse</h2>
+            <div class="product-category">Écouteurs sans fil</div>
+            <div class="product-price"><small>$</small>129<small>,99</small></div>
+            <button class="product-btn" aria-label="Ajouter au panier">Acheter</button>
+        </div>
+
+        <!-- Carte 2 - Montre connectée -->
+        <div class="product-card" data-product="watch">
+            <div class="product-image">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                    <circle cx="12" cy="12" r="7" stroke="currentColor" />
+                    <polyline points="12 8 12 12 14 14" stroke="currentColor" />
+                    <path d="M16 4l2 2-2 2M8 4L6 6l2 2M16 20l2-2-2-2M8 20l-2-2 2-2" stroke="currentColor" />
+                </svg>
+            </div>
+            <h2 class="product-title">Chrono Sphere</h2>
+            <div class="product-category">Montre connectée</div>
+            <div class="product-price"><small>$</small>249<small>,00</small></div>
+            <button class="product-btn" aria-label="Ajouter au panier">Acheter</button>
+        </div>
+
+        <!-- Carte 3 - Enceinte portable -->
+        <div class="product-card" data-product="speaker">
+            <div class="product-image">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                    <rect x="5" y="4" width="14" height="16" rx="2" stroke="currentColor" />
+                    <circle cx="12" cy="15" r="2" fill="currentColor" stroke="none" />
+                    <line x1="12" y1="8" x2="12" y2="10" stroke="currentColor" stroke-width="1.5" />
+                </svg>
+            </div>
+            <h2 class="product-title">Bass Pocket</h2>
+            <div class="product-category">Enceinte Bluetooth</div>
+            <div class="product-price"><small>$</small>79<small>,95</small></div>
+            <button class="product-btn" aria-label="Ajouter au panier">Acheter</button>
+        </div>
+    </div>
+
+    <div class="footer-note">survol · fondu · thème dynamique</div>
+
+    <script>
+        (function() {
+            // Éléments du DOM
+            const themeBtn = document.getElementById('theme-btn');
+            const themeIcon = document.getElementById('theme-icon');
+            const themeText = document.getElementById('theme-text');
+            const body = document.body;
+
+            // vérifier le thème enregistré ou préférence système
+            const savedTheme = localStorage.getItem('theme');
+            const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+            // appliquer le thème initial
+            function setTheme(enableDark) {
+                if (enableDark) {
+                    body.classList.add('dark');
+                    themeIcon.textContent = '🌙';
+                    themeText.textContent = 'Thème sombre';
+                } else {
+                    body.classList.remove('dark');
+                    themeIcon.textContent = '☀️';
+                    themeText.textContent = 'Thème clair';
+                }
+                // sauvegarde
+                localStorage.setItem('theme', enableDark ? 'dark' : 'light');
+            }
+
+            // initialisation : priorité au localStorage, sinon préférence système
+            if (savedTheme === 'dark') {
+                setTheme(true);
+            } else if (savedTheme === 'light') {
+                setTheme(false);
+            } else {
+                // pas de préférence enregistrée -> on suit le système
+                setTheme(systemPrefersDark);
+            }
+
+            // bascule au clic
+            themeBtn.addEventListener('click', () => {
+                const isDark = body.classList.contains('dark');
+                setTheme(!isDark); // inverse
+            });
+
+            // -------------------------------------------------
+            // Animation de fondu supplémentaire : 
+            // les cartes ont déjà une animation à l'arrivée.
+            // Mais pour que le thème change en fondu en douceur,
+            // on laisse les transitions CSS faire le travail.
+            // On pourrait ajouter un fade lors du changement de thème
+            // via une micro-interaction (optionnel). 
+            // voici une petite amélioration : effet "pulse" sur le bouton
+            // lorsque le thème change (juste pour le plaisir)
+            // -------------------------------------------------
+            themeBtn.addEventListener('click', (e) => {
+                // petit effet de fondu local sur le bouton (feedback)
+                themeBtn.style.transition = 'all 0.15s';
+                themeBtn.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    themeBtn.style.transform = 'scale(1)';
+                }, 150);
+
+                // On peut également ajouter une classe temporaire pour 
+                // faire un fade très subtil sur les cartes (optionnel)
+                const cards = document.querySelectorAll('.product-card');
+                cards.forEach((card, index) => {
+                    card.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+                    card.style.opacity = '0.7';
+                    setTimeout(() => {
+                        card.style.opacity = '1';
+                    }, 150);
+                });
+            });
+
+            // Option : gestion du changement de préférence système en temps réel
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+                // seulement si l'utilisateur n'a pas sauvegardé de choix explicite
+                if (!localStorage.getItem('theme')) {
+                    setTheme(e.matches);
+                }
+            });
+
+            // Supprimer les transitions forcées après coup pour ne pas pénaliser
+            // (nettoyage propre)
+            window.addEventListener('load', () => {
+                // rien de spécial, les transitions css fonctionnent
+            });
+        })();
+    </script>
+
+    <!-- petite astuce pour que les SVG dark mode s'adaptent bien (ils utilisent currentColor) -->
+</body>
+</html>
